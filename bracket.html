@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDLeague — Bracket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --hex-gold: #c89b3c;
+      --hex-gold-light: #f0e6d2;
+      --hex-gold-dark: #785a28;
+      --hex-cyan: #0ac8b9;
+      --hex-bg: rgba(5, 14, 28, 0.92);
+      --hex-card: rgba(10, 22, 42, 0.92);
+      --hex-line: rgba(200, 155, 60, 0.55);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      font-family: "Inter", sans-serif;
+      color: var(--hex-gold-light);
+      overflow: hidden;
+    }
+    .wrap {
+      width: 1920px;
+      height: 1080px;
+      padding: 36px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 45%, rgba(10, 200, 185, 0.10), transparent 55%);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--hex-gold-dark);
+      padding-bottom: 14px;
+    }
+    .top h1 {
+      font-family: "Cinzel", serif;
+      font-size: 34px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--hex-gold-light);
+    }
+    .top span {
+      font-family: "Cinzel", serif;
+      color: var(--hex-cyan);
+      letter-spacing: 0.22em;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+    .bracket-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 290px 1fr 1fr;
+      gap: 18px;
+      align-items: center;
+      padding-top: 22px;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      height: 100%;
+      gap: 16px;
+    }
+    .match {
+      background: var(--hex-card);
+      border: 1px solid var(--hex-gold-dark);
+      position: relative;
+      padding: 6px 10px;
+    }
+    .match::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 1px;
+      background: var(--hex-line);
+    }
+    .side-left .match::after { right: -18px; }
+    .side-right .match::after { left: -18px; }
+    .col-center .match::after { display: none; }
+    .slot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 4px;
+      font-family: "Cinzel", serif;
+      font-size: 14px;
+    }
+    .slot + .slot { border-top: 1px solid rgba(200, 155, 60, 0.22); }
+    .slot.win .team { color: var(--hex-cyan); font-weight: 700; }
+    .score { color: var(--hex-gold); font-weight: 700; margin-left: 10px; }
+    .finals-box {
+      border: 2px solid var(--hex-gold);
+      background: var(--hex-bg);
+      padding: 18px 14px;
+      text-align: center;
+      box-shadow: 0 0 28px rgba(10, 200, 185, 0.22);
+    }
+    .finals-title {
+      font-family: "Cinzel", serif;
+      color: var(--hex-cyan);
+      letter-spacing: 0.22em;
+      font-size: 13px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .champion {
+      margin-top: 14px;
+      font-family: "Cinzel", serif;
+      font-size: 13px;
+      color: var(--hex-gold);
+      letter-spacing: 0.14em;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <span>Eliminación Directa</span>
+        <h1>CDLeague Bracket</h1>
+      </div>
+      <span id="status">Sincronizando...</span>
+    </div>
+
+    <div class="bracket-grid">
+      <div class="col side-left" id="l-qf"></div>
+      <div class="col side-left" id="l-sf"></div>
+      <div class="col col-center">
+        <div class="finals-box">
+          <div class="finals-title">Gran Final</div>
+          <div id="final-match"></div>
+          <div class="champion" id="champion">Campeón: —</div>
+        </div>
+      </div>
+      <div class="col side-right" id="r-sf"></div>
+      <div class="col side-right" id="r-qf"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxRJbzseKt0hr8-Kc-v0Bt5q6Q7kpdRW5oA3Y3aLl5bDQD78wTxDiZ7ywnLl3ly8VYZ/exec";
+    const REFRESH_MS = 10000;
+
+    function norm(v) {
+      return String(v || "").trim().toLowerCase();
+    }
+
+    function renderMatch(m) {
+      const w = norm(m.winner);
+      const aWin = Boolean(w) && w === norm(m.a);
+      const bWin = Boolean(w) && w === norm(m.b);
+      return `
+        <div class="match">
+          <div class="slot ${aWin ? "win" : ""}">
+            <span class="team">${m.a || "TBD"}</span>
+            <span class="score">${m.sa ?? "-"}</span>
+          </div>
+          <div class="slot ${bWin ? "win" : ""}">
+            <span class="team">${m.b || "TBD"}</span>
+            <span class="score">${m.sb ?? "-"}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildFallbackFromTeams(teams) {
+      const pick = i => teams[i] || "TBD";
+      return {
+        lQf: [
+          { a: pick(0), b: pick(1), sa: "-", sb: "-", winner: "" },
+          { a: pick(2), b: pick(3), sa: "-", sb: "-", winner: "" }
+        ],
+        rQf: [
+          { a: pick(4), b: pick(5), sa: "-", sb: "-", winner: "" },
+          { a: pick(6), b: pick(7), sa: "-", sb: "-", winner: "" }
+        ],
+        lSf: [{ a: "TBD", b: "TBD", sa: "-", sb: "-", winner: "" }],
+        rSf: [{ a: "TBD", b: "TBD", sa: "-", sb: "-", winner: "" }],
+        finalM: { a: "TBD", b: "TBD", sa: "-", sb: "-", winner: "" },
+        champ: "—"
+      };
+    }
+
+    async function loadBracket() {
+      try {
+        if (!API_URL || API_URL.includes("PEGA_AQUI")) {
+          throw new Error("Falta configurar API_URL");
+        }
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const bracketRows = Array.isArray(data.bracket) ? data.bracket : [];
+        let lQf = [], lSf = [], rSf = [], rQf = [];
+        let finalM = { a: "TBD", b: "TBD", sa: "-", sb: "-", winner: "" };
+        let champ = "—";
+
+        if (bracketRows.length > 1) {
+          const parsed = bracketRows.slice(1).map(r => ({
+            round: norm(r[0]),
+            side: norm(r[1]),
+            a: r[2] || "TBD",
+            sa: r[3] ?? "-",
+            b: r[4] || "TBD",
+            sb: r[5] ?? "-",
+            winner: r[6] || ""
+          }));
+
+          lQf = parsed.filter(m => m.round === "qf" && m.side !== "right");
+          rQf = parsed.filter(m => m.round === "qf" && m.side === "right");
+          lSf = parsed.filter(m => m.round === "sf" && m.side !== "right");
+          rSf = parsed.filter(m => m.round === "sf" && m.side === "right");
+          const f = parsed.find(m => m.round === "final");
+          if (f) {
+            finalM = f;
+            champ = f.winner || "—";
+          }
+        } else {
+          const rows = (data.rows || []).filter(r => r.some(c => String(c).trim() !== ""));
+          const teams = rows.slice(1).map(r => String(r[0] || "").trim()).filter(Boolean);
+          const fb = buildFallbackFromTeams(teams);
+          lQf = fb.lQf; rQf = fb.rQf; lSf = fb.lSf; rSf = fb.rSf; finalM = fb.finalM; champ = fb.champ;
+        }
+
+        document.getElementById("l-qf").innerHTML = lQf.map(renderMatch).join("");
+        document.getElementById("l-sf").innerHTML = lSf.map(renderMatch).join("");
+        document.getElementById("r-sf").innerHTML = rSf.map(renderMatch).join("");
+        document.getElementById("r-qf").innerHTML = rQf.map(renderMatch).join("");
+        document.getElementById("final-match").innerHTML = renderMatch(finalM);
+        document.getElementById("champion").textContent = `Campeón: ${champ}`;
+        document.getElementById("status").textContent = `En vivo · ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
+      } catch (e) {
+        document.getElementById("status").textContent = `Error: ${e.message}`;
+      }
+    }
+
+    loadBracket();
+    setInterval(loadBracket, REFRESH_MS);
+  </script>
+</body>
+</html>
