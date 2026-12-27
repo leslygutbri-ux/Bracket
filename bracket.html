@@ -13,30 +13,34 @@
       --hex-gold-light: #f0e6d2;
       --hex-gold-dark: #785a28;
       --hex-cyan: #0ac8b9;
-      --hex-loss: #6d7785;
+      --hex-loss: #6e7a8a;
       --hex-bg-0: #03070e;
-      --hex-card: rgba(7, 17, 33, 0.94);
+      --hex-card: rgba(6, 15, 29, 0.94);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 1920px;
-      height: 1080px;
+      width: 100%;
+      height: 100%;
       background: var(--hex-bg-0);
       font-family: "Inter", sans-serif;
       color: var(--hex-gold-light);
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .wrap {
       position: relative;
       width: 1920px;
       height: 1080px;
-      padding: 24px 48px 32px;
+      transform-origin: center center;
+      padding: 28px 46px 36px;
       display: flex;
       flex-direction: column;
       background:
-        radial-gradient(circle at 50% 45%, rgba(10, 200, 185, 0.14), transparent 48%),
-        radial-gradient(circle at 50% 0%, rgba(200, 155, 60, 0.18), transparent 42%),
-        linear-gradient(180deg, rgba(3, 7, 14, 0.92) 0%, rgba(7, 19, 36, 0.97) 100%);
+        radial-gradient(circle at 50% 54%, rgba(10, 200, 185, 0.14), transparent 46%),
+        radial-gradient(circle at 50% 0%, rgba(200, 155, 60, 0.16), transparent 42%),
+        linear-gradient(180deg, rgba(3, 7, 14, 0.94) 0%, rgba(6, 16, 31, 0.98) 100%);
     }
     .hex-bg {
       position: absolute;
@@ -44,13 +48,13 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      opacity: 0.22;
+      opacity: 0.32;
       z-index: 0;
     }
     .wrap::before {
       content: "";
       position: absolute;
-      inset: 12px;
+      inset: 14px;
       border: 1px solid rgba(200, 155, 60, 0.32);
       pointer-events: none;
       z-index: 1;
@@ -66,7 +70,7 @@
     }
     .top h1 {
       font-family: "Cinzel", serif;
-      font-size: 32px;
+      font-size: 34px;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--hex-gold-light);
@@ -82,12 +86,12 @@
       position: relative;
       z-index: 2;
       display: grid;
-      grid-template-columns: 360px 320px 340px 320px 360px;
+      grid-template-columns: 360px 300px 380px 300px 360px;
       justify-content: space-between;
-      margin-top: 14px;
+      margin-top: 16px;
       font-family: "Cinzel", serif;
       font-size: 12px;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.22em;
       color: var(--hex-gold);
       text-align: center;
       text-transform: uppercase;
@@ -95,7 +99,7 @@
     .stage {
       position: relative;
       flex: 1;
-      margin-top: 8px;
+      margin-top: 12px;
       z-index: 2;
     }
     #connectors {
@@ -112,49 +116,56 @@
       width: 100%;
       height: 100%;
       display: grid;
-      grid-template-columns: 360px 320px 340px 320px 360px;
+      grid-template-columns: 360px 300px 380px 300px 360px;
       justify-content: space-between;
-      align-items: start;
-      padding-top: 12px;
+      align-items: stretch;
     }
     .col {
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-    .col.sf-col {
-      margin-top: 92px;
-      gap: 170px;
-    }
-    .col.final-col {
-      margin-top: 140px;
+      position: relative;
+      height: 100%;
     }
     .match {
+      position: absolute;
+      width: 100%;
       background: var(--hex-card);
       border: 1px solid var(--hex-gold-dark);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
       padding: 5px 12px;
+    }
+    /* Posiciones tipo boceto: cuartos arriba y abajo, semis a media altura, final al centro */
+    #l-qf .match:nth-child(1), #r-qf .match:nth-child(1) { top: 28px; }
+    #l-qf .match:nth-child(2), #r-qf .match:nth-child(2) { top: 650px; }
+
+    #l-sf .match:nth-child(1), #r-sf .match:nth-child(1) { top: 235px; }
+    #l-sf .match:nth-child(2), #r-sf .match:nth-child(2) { top: 540px; }
+
+    .finals-box {
+      position: absolute;
+      top: 345px;
+      width: 100%;
+      border: 2px solid var(--hex-gold);
+      background: rgba(4, 11, 22, 0.96);
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(10, 200, 185, 0.25);
     }
     .slot {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 7px 4px;
+      padding: 8px 4px;
       font-family: "Cinzel", serif;
       font-size: 15px;
-      transition: opacity 0.2s ease;
     }
-    .slot + .slot { border-top: 1px solid rgba(200, 155, 60, 0.2); }
+    .slot + .slot { border-top: 1px solid rgba(200, 155, 60, 0.22); }
     .slot.win {
-      background: linear-gradient(90deg, rgba(10, 200, 185, 0.22), transparent);
+      background: linear-gradient(90deg, rgba(10, 200, 185, 0.24), transparent);
       border-left: 3px solid var(--hex-cyan);
       padding-left: 8px;
     }
     .slot.win .team { color: var(--hex-cyan); font-weight: 700; }
-    .slot.loss {
-      opacity: 0.52;
-    }
+    .slot.loss { opacity: 0.55; }
     .slot.loss .team {
       color: var(--hex-loss);
       text-decoration: line-through;
@@ -165,13 +176,6 @@
       text-align: right;
       color: var(--hex-gold);
       font-weight: 700;
-    }
-    .finals-box {
-      border: 2px solid var(--hex-gold);
-      background: rgba(4, 11, 22, 0.96);
-      padding: 18px 14px;
-      text-align: center;
-      box-shadow: 0 0 36px rgba(10, 200, 185, 0.24);
     }
     .finals-title {
       font-family: "Cinzel", serif;
@@ -184,17 +188,17 @@
     .champion {
       margin-top: 14px;
       font-family: "Cinzel", serif;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--hex-gold);
       letter-spacing: 0.14em;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap" id="wrap">
     <svg class="hex-bg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
-      <circle cx="960" cy="520" r="370" fill="none" stroke="#c89b3c" stroke-width="1.5" stroke-dasharray="10 14" />
-      <polygon points="960,160 1270,340 1270,700 960,880 650,700 650,340" fill="none" stroke="#c89b3c" stroke-width="1.5" />
+      <circle cx="960" cy="565" r="375" fill="none" stroke="#c89b3c" stroke-width="1.5" stroke-dasharray="10 14" />
+      <polygon points="960,210 1265,388 1265,742 960,920 655,742 655,388" fill="none" stroke="#c89b3c" stroke-width="1.5" />
     </svg>
 
     <div class="top">
@@ -214,18 +218,18 @@
     </div>
 
     <div class="stage" id="stage">
-      <svg id="connectors" viewBox="0 0 1824 920" preserveAspectRatio="none"></svg>
+      <svg id="connectors" viewBox="0 0 1828 910" preserveAspectRatio="none"></svg>
       <div class="bracket-grid">
         <div class="col" id="l-qf"></div>
-        <div class="col sf-col" id="l-sf"></div>
-        <div class="col final-col">
+        <div class="col" id="l-sf"></div>
+        <div class="col">
           <div class="finals-box">
             <div class="finals-title">Gran Final</div>
             <div id="final-match"></div>
             <div class="champion" id="champion">Campeón: —</div>
           </div>
         </div>
-        <div class="col sf-col" id="r-sf"></div>
+        <div class="col" id="r-sf"></div>
         <div class="col" id="r-qf"></div>
       </div>
     </div>
@@ -234,6 +238,14 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxRJbzseKt0hr8-Kc-v0Bt5q6Q7kpdRW5oA3Y3aLl5bDQD78wTxDiZ7ywnLl3ly8VYZ/exec";
     const REFRESH_MS = 10000;
+
+    function fitToViewport() {
+      const wrap = document.getElementById("wrap");
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      wrap.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener("resize", fitToViewport);
+    fitToViewport();
 
     function norm(v) {
       return String(v || "").trim().toLowerCase();
@@ -273,11 +285,16 @@
       const stage = document.getElementById("stage");
       const svg = document.getElementById("connectors");
       const sr = stage.getBoundingClientRect();
-      svg.setAttribute("viewBox", `0 0 ${sr.width} ${sr.height}`);
+      const scale = sr.width / 1828 || 1;
+      svg.setAttribute("viewBox", `0 0 ${sr.width / scale} ${sr.height / scale}`);
 
       const box = el => {
         const r = el.getBoundingClientRect();
-        return { left: r.left - sr.left, right: r.right - sr.left, y: r.top - sr.top + r.height / 2 };
+        return {
+          left: (r.left - sr.left) / scale,
+          right: (r.right - sr.left) / scale,
+          y: (r.top - sr.top + r.height / 2) / scale
+        };
       };
 
       const lQfEls = [...document.querySelectorAll("#l-qf .match")];
@@ -287,34 +304,26 @@
       const finalEl = document.querySelector("#final-match .match");
 
       const paths = [];
-      const linkPair = (fromEls, toEl, side, winners) => {
-        if (!toEl || fromEls.length < 2) return;
+      const connect = (fromEl, toEl, side, active) => {
+        if (!fromEl || !toEl) return;
+        const f = box(fromEl);
         const t = box(toEl);
-        fromEls.forEach((fEl, idx) => {
-          const f = box(fEl);
-          const active = Boolean(winners[idx]);
-          const x1 = side === "left" ? f.right : f.left;
-          const x2 = side === "left" ? t.left : t.right;
-          const xm = (x1 + x2) / 2;
-          const d = `M ${x1} ${f.y} L ${xm} ${f.y} L ${xm} ${t.y} L ${x2} ${t.y}`;
-          paths.push(`<path d="${d}" fill="none" stroke="${active ? "#0ac8b9" : "rgba(200,155,60,0.65)"}" stroke-width="${active ? 3.5 : 2.2}" />`);
-        });
+        const x1 = side === "left" ? f.right : f.left;
+        const x2 = side === "left" ? t.left : t.right;
+        const xm = (x1 + x2) / 2;
+        const d = `M ${x1} ${f.y} L ${xm} ${f.y} L ${xm} ${t.y} L ${x2} ${t.y}`;
+        paths.push(`<path d="${d}" fill="none" stroke="${active ? "#0ac8b9" : "rgba(200,155,60,0.65)"}" stroke-width="${active ? 3.5 : 2.2}" />`);
       };
 
-      linkPair(lQfEls, lSfEls[0], "left", state.lQfWin);
-      linkPair(rQfEls, rSfEls[0], "right", state.rQfWin);
-      if (lSfEls[0] && finalEl) {
-        const f = box(lSfEls[0]);
-        const t = box(finalEl);
-        const active = Boolean(state.lSfWin);
-        paths.push(`<path d="M ${f.right} ${f.y} L ${t.left} ${t.y}" fill="none" stroke="${active ? "#0ac8b9" : "rgba(200,155,60,0.65)"}" stroke-width="${active ? 3.5 : 2.2}" />`);
-      }
-      if (rSfEls[0] && finalEl) {
-        const f = box(rSfEls[0]);
-        const t = box(finalEl);
-        const active = Boolean(state.rSfWin);
-        paths.push(`<path d="M ${f.left} ${f.y} L ${t.right} ${t.y}" fill="none" stroke="${active ? "#0ac8b9" : "rgba(200,155,60,0.65)"}" stroke-width="${active ? 3.5 : 2.2}" />`);
-      }
+      connect(lQfEls[0], lSfEls[0], "left", state.lQfWin[0]);
+      connect(lQfEls[1], lSfEls[1] || lSfEls[0], "left", state.lQfWin[1]);
+      connect(rQfEls[0], rSfEls[0], "right", state.rQfWin[0]);
+      connect(rQfEls[1], rSfEls[1] || rSfEls[0], "right", state.rQfWin[1]);
+
+      connect(lSfEls[0], finalEl, "left", state.lSfWin[0]);
+      connect(lSfEls[1], finalEl, "left", state.lSfWin[1]);
+      connect(rSfEls[0], finalEl, "right", state.rSfWin[0]);
+      connect(rSfEls[1], finalEl, "right", state.rSfWin[1]);
 
       svg.innerHTML = paths.join("");
     }
@@ -342,15 +351,15 @@
           }));
           lQf = padMatches(parsed.filter(m => m.round === "qf" && m.side !== "right"), 2);
           rQf = padMatches(parsed.filter(m => m.round === "qf" && m.side === "right"), 2);
-          lSf = padMatches(parsed.filter(m => m.round === "sf" && m.side !== "right"), 1);
-          rSf = padMatches(parsed.filter(m => m.round === "sf" && m.side === "right"), 1);
+          lSf = padMatches(parsed.filter(m => m.round === "sf" && m.side !== "right"), 2);
+          rSf = padMatches(parsed.filter(m => m.round === "sf" && m.side === "right"), 2);
           const f = parsed.find(m => m.round === "final");
           if (f) { finalM = f; champ = f.winner || "—"; }
         } else {
           lQf = padMatches([], 2);
           rQf = padMatches([], 2);
-          lSf = padMatches([], 1);
-          rSf = padMatches([], 1);
+          lSf = padMatches([], 2);
+          rSf = padMatches([], 2);
         }
 
         document.getElementById("l-qf").innerHTML = lQf.map(renderMatch).join("");
@@ -364,8 +373,8 @@
         requestAnimationFrame(() => drawConnectors({
           lQfWin: lQf.map(m => Boolean(m.winner)),
           rQfWin: rQf.map(m => Boolean(m.winner)),
-          lSfWin: Boolean(lSf[0]?.winner),
-          rSfWin: Boolean(rSf[0]?.winner)
+          lSfWin: lSf.map(m => Boolean(m.winner)),
+          rSfWin: rSf.map(m => Boolean(m.winner))
         }));
       } catch (e) {
         document.getElementById("status").textContent = `Error: ${e.message}`;
